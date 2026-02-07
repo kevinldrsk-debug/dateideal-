@@ -49,11 +49,20 @@
     margin: 5px;
   }
 </style>
+
+<!-- Plausible Analytics -->
+<script async src="https://plausible.io/js/pa-Ovklizzp8vUT-GA4Ygmgt.js"></script>
+<script>
+  window.plausible = window.plausible || function(){(plausible.q=plausible.q||[]).push(arguments)};
+  plausible.init = plausible.init || function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+
 </head>
 <body>
 <div id="content">
-<h1>Découvre ton date, Coco ! 💖</h1>
-<button id="start-btn">Choisis ton date de rêve !</button>
+<h1>Choisit ton date de rêve 💖</h1>
+<button id="start-btn">Choisit ton date de rêve</button>
 <div id="choices" style="display:none;"></div>
 <div id="story"></div>
 <div id="final-message" style="display:none;"></div>
@@ -183,10 +192,9 @@ function startStory(index) {
     function showFinalButton(){
       const finishBtn = document.createElement('button');
       finishBtn.id = 'next-btn';
-      finishBtn.textContent = 'Finir le date';
+      finishBtn.textContent = 'Waaaw j’avoue que ce date a l’air incroyable ! On fait ça quand tu veux 💖';
       finishBtn.addEventListener('click', () => {
         storyDiv.style.display = 'none';
-        finalMessage.textContent = 'Waaaw 😍 ! Ce date a l’air incroyable… on le fait quand tu veux !';
         finalMessage.style.display = 'block';
         restartBtn.style.display = 'inline-block';
       });
@@ -208,3 +216,4 @@ restartBtn.addEventListener('click', () => {
 </script>
 </body>
 </html>
+
