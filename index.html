@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Choisit ton date 💖</title>
+<style>
+  body {
+    margin: 0;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    color: #4b2e83;
+    text-align: center;
+    background-color: #ffe0b2;
+    transition: background-color 1s ease-in-out;
+    position: relative;
+  }
+  #content {
+    position: relative;
+    z-index: 1;
+    max-width: 500px;
+  }
+  #start-btn, .choice-btn, #next-btn, #restart-btn {
+    margin: 10px;
+    padding: 12px 25px;
+    font-size: 1.2em;
+    background-color: #ff7f7f;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.3s ease, background-color 0.3s ease;
+  }
+  #start-btn:hover, .choice-btn:hover, #next-btn:hover, #restart-btn:hover {
+    transform: scale(1.05);
+    background-color: #ff4f4f;
+  }
+  #story, #final-message {
+    margin-top: 20px;
+    font-size: 1.3em;
+    min-height: 100px;
+  }
+  .emoji {
+    font-size: 2em;
+    cursor: pointer;
+    margin: 5px;
+  }
+</style>
+</head>
+<body>
+<div id="content">
+<h1>Découvre ton date, Coco ! 💖</h1>
+<button id="start-btn">Choisis ton date de rêve !</button>
+<div id="choices" style="display:none;"></div>
+<div id="story"></div>
+<div id="final-message" style="display:none;"></div>
+<button id="restart-btn" style="display:none;">Recommencer / Choisir une autre date</button>
+</div>
+
+<script>
+const startBtn = document.getElementById('start-btn');
+const choicesDiv = document.getElementById('choices');
+const storyDiv = document.getElementById('story');
+const finalMessage = document.getElementById('final-message');
+const restartBtn = document.getElementById('restart-btn');
+const body = document.body;
+
+const dates = [
+  {
+    name: 'Parc / Pique-nique 🌳',
+    color: '#b3e5b3',
+    storySteps: [
+      "Tu étends la couverture au soleil, et je t’aide à installer le panier. Il fait bon, le vent est léger et on entend les oiseaux autour de toi.",
+      "L’odeur du saucisson et du fromage se mélange à celle de l’herbe. Tu souris en voyant le petit panier que j’ai préparé pour toi.",
+      "Clique sur l'emoji pour découvrir la surprise !",
+      "On rigole beaucoup et on profite vraiment du moment. On se dit qu’il faudra clairement se refaire ça très vite, parce que ce moment fait vraiment du bien."
+    ],
+    emojiInteraction: '🥓',
+    emojiResult: 'Surprise ! Du saucisson rien que pour toi ! 🥓😋'
+  },
+  {
+    name: 'Cinéma + Restaurant 🍿🍽️',
+    color: '#ffc1a1',
+    storySteps: [
+      "Tu choisis le film, et je t’accompagne, un sourire aux lèvres. L’écran s’illumine et ton regard se plonge dans l’adaptation de ‘Leakstone’, ton univers préféré.",
+      "Je te regarde, parce que tu vis le film à fond et ça me fait sourire. Pris dans l’ambiance du film, je commence à jouer un peu le mec dark romance, je me rapproche de toi et je te murmure : « Franchement… t’es encore plus captivante que l’écran. »",
+      "Nos mains se frôlent, il y a ce petit truc dans l’air, une tension bizarre mais agréable, comme si on était vraiment dans un film.",
+      "Après le film, tu diriges le chemin vers le petit restaurant que tu avais envie d’essayer. L’odeur des plats et tes éclats de rire remplissent l’air.",
+      "Sur le chemin du retour, je lâche un petit pet sans faire exprès et tu fais cette tête entre le dégoût et le fou rire. Quelques secondes plus tard, tu ne peux pas t’empêcher de faire pareil, et nous partons tous les deux en fou rire. Je te prends dans mes bras en rigolant et je te dis : « Je t’aime ma petite peteuse » 💖."
+    ],
+    emojiInteraction: null,
+    emojiResult: null
+  },
+  {
+    name: 'Balade en voiture + Rummikub 🚗🎲',
+    color: '#ffb6b9',
+    storySteps: [
+      "Tu marches dans Paris, main dans la main avec moi, et tu choisis des petites rues éclairées, tranquilles. Je te suis avec le sourire, parce que t’as ce truc de profiter de chaque instant.",
+      "Le froid t’arrête un peu, alors tu décides qu’il est temps de retourner à la voiture.",
+      "Tu sors le Rummikub et commences à jouer. À ta grande joie, tu gagnes et tu me charies. Je ris de bon cœur et propose de regarder une petite série sur Netflix.",
+      "On s’installe l’un contre l’autre, tu sens ma main proche de la tienne… un frisson passe. Je glisse un petit commentaire drôle mais un peu taquin, et tu souris en sentant la tension légère et naturelle entre nous.",
+      "Pendant la série, nos épaules se touchent, nos regards se croisent. Juste assez pour ressentir ce petit quelque chose de captivant, un moment intime mais doux.",
+      "Après deux épisodes, tu regardes l’heure et suggères de rentrer. La voiture ne démarre pas ! 😱",
+      "Ce petit imprévu te fait rire, ça te rappelle une panne un peu honteuse au début de notre histoire. Grâce à ton sang-froid et ton humour, le moment devient encore plus mémorable."
+    ],
+    emojiInteraction: null,
+    emojiResult: null
+  }
+];
+
+startBtn.addEventListener('click', () => {
+  startBtn.style.display = 'none';
+  storyDiv.textContent = 'Choisis où tu veux aller en date !';
+  choicesDiv.style.display = 'block';
+  choicesDiv.innerHTML = '';
+  dates.forEach((date, index) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = date.name;
+    btn.addEventListener('click', () => startStory(index));
+    choicesDiv.appendChild(btn);
+  });
+});
+
+function startStory(index) {
+  const date = dates[index];
+  choicesDiv.style.display = 'none';
+  body.style.backgroundColor = date.color;
+  let step = 0;
+
+  function showStep() {
+    storyDiv.innerHTML = '';
+    const p = document.createElement('p');
+    p.className = 'fade';
+    storyDiv.appendChild(p);
+
+    let i = 0;
+    const fullText = date.storySteps[step];
+    function typeWriter() {
+      if(i < fullText.length){
+        p.textContent += fullText.charAt(i);
+        i++;
+        setTimeout(typeWriter, 25);
+      } else {
+        showButton();
+      }
+    }
+    typeWriter();
+
+    function showButton(){
+      if(step === 2 && date.emojiInteraction){
+        const emojiBtn = document.createElement('span');
+        emojiBtn.className = 'emoji';
+        emojiBtn.textContent = date.emojiInteraction;
+        emojiBtn.addEventListener('click', () => {
+          storyDiv.innerHTML += `<br><br>${date.emojiResult}`;
+          showContinueButton();
+        });
+        storyDiv.appendChild(document.createElement('br'));
+        storyDiv.appendChild(emojiBtn);
+      } else if(step === date.storySteps.length - 1){
+        showFinalButton();
+      } else {
+        showContinueButton();
+      }
+    }
+
+    function showContinueButton(){
+      const nextBtn = document.createElement('button');
+      nextBtn.id = 'next-btn';
+      nextBtn.textContent = 'Continuer';
+      nextBtn.addEventListener('click', () => {
+        step++;
+        showStep();
+      });
+      storyDiv.appendChild(document.createElement('br'));
+      storyDiv.appendChild(nextBtn);
+    }
+
+    function showFinalButton(){
+      const finishBtn = document.createElement('button');
+      finishBtn.id = 'next-btn';
+      finishBtn.textContent = 'Finir le date';
+      finishBtn.addEventListener('click', () => {
+        storyDiv.style.display = 'none';
+        finalMessage.textContent = 'Waaaw 😍 ! Ce date a l’air incroyable… on le fait quand tu veux !';
+        finalMessage.style.display = 'block';
+        restartBtn.style.display = 'inline-block';
+      });
+      storyDiv.appendChild(document.createElement('br'));
+      storyDiv.appendChild(finishBtn);
+    }
+  }
+
+  showStep();
+}
+
+restartBtn.addEventListener('click', () => {
+  finalMessage.style.display = 'none';
+  restartBtn.style.display = 'none';
+  storyDiv.style.display = 'block';
+  storyDiv.textContent = 'Choisis où tu veux aller en date !';
+  choicesDiv.style.display = 'block';
+});
+</script>
+</body>
+</html>
